@@ -81,6 +81,8 @@ docker restart equipment-loans-backend-1
 | Backend en direct | http://localhost:8001 |
 | PostgreSQL | `localhost:5432` |
 
+Un compte manager est créé au premier démarrage à partir des variables `MANAGER_*` de `src/backend/.env`.
+
 Les ports se changent avec les variables `FRONTEND_PORT`, `BACKEND_PORT` et `POSTGRES_PORT`.
 
 ## Développement
@@ -119,7 +121,7 @@ docker compose -p equipment-loans -f deployment/docker/compose.dev.yml down
 
 ```bash
 cp deployment/docker/.env.prod.example deployment/docker/.env.prod
-# Renseigner APP_KEY et POSTGRES_PASSWORD dans .env.prod
+# Renseigner APP_KEY, POSTGRES_PASSWORD, MANAGER_EMAIL et MANAGER_PASSWORD dans .env.prod
 ./run.sh prod --build
 ```
 

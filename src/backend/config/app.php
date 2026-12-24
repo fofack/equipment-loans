@@ -17,6 +17,27 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Manager Account Configuration
+    |--------------------------------------------------------------------------
+    |
+    | These values are used to configure the initial manager account for the
+    | application. You can set the manager's name, email, and password in the
+    | environment file (.env) using the following variables:
+    | - MANAGER_NAME: The name of the manager (default: 'Manager').
+    | - MANAGER_EMAIL: The email address of the manager (required).
+    | - MANAGER_PASSWORD: The password for the manager account (required).
+    |
+    | If the manager account does not exist, it will be created when you run
+    | the 'app:create-manager' Artisan command. If the account already exists,
+    | the command will not create a new account, ensuring idempotence.
+    |
+    */
+    'manager_name' => env('MANAGER_NAME', 'Manager'),
+    'manager_email' => env('MANAGER_EMAIL'),
+    'manager_password' => env('MANAGER_PASSWORD'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

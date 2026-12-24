@@ -23,13 +23,16 @@ services:
       context: ../../src/backend
       target: prod
     restart: unless-stopped
-    command: sh -c "php artisan migrate --force && php artisan optimize && exec php-fpm"
+    command: sh -c "php artisan migrate --force && php artisan app:create-manager && php artisan optimize && exec php-fpm"
     environment:
       APP_NAME: ${APP_NAME:-Equipment Loans}
       APP_ENV: production
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY:?APP_KEY is required}
       APP_URL: ${PUBLIC_BASE_URL:-https://equipment-loans.com}
+      MANAGER_NAME: ${MANAGER_NAME:-Manager}
+      MANAGER_EMAIL: ${MANAGER_EMAIL:?MANAGER_EMAIL is required}
+      MANAGER_PASSWORD: ${MANAGER_PASSWORD:?MANAGER_PASSWORD is required}
       LOG_CHANNEL: stderr
       LOG_LEVEL: ${LOG_LEVEL:-warning}
       DB_CONNECTION: pgsql
