@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-equipment_loans_prod}
+      POSTGRES_USER: ${POSTGRES_USER:-el_prod}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-el_prod} -d ${POSTGRES_DB:-equipment_loans_prod}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ../../src/backend
+      target: prod
+    restart: unless-stopped
+    command: sh -c "php artisan migrate --force && php artisan optimize && exec php-fpm"
+    environment:
+      APP_NAME: ${APP_NAME:-Equipment Loans}
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?APP_KEY is required}
+      APP_URL: ${PUBLIC_BASE_URL:-https://equipment-loans.com}
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB:-equipment_loans_prod}
+      DB_USERNAME: ${POSTGRES_USER:-el_prod}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - backend_storage:/var/www/storage/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Serves the SPA and forwards /api to PHP-FPM. TLS is expected in front of it.
+  frontend:
+    build:
+      context: ../../src/frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8081}:80"
+    volumes:
+      - ./nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+
+volumes:
+  postgres_prod_data:
+  backend_storage:
