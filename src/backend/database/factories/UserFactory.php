@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Models\Enums\UserRole;
+use App\Models\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -13,12 +15,12 @@ use Illuminate\Support\Str;
 class UserFactory extends Factory
 {
     /**
-     * The current password being used by the factory.
+     * Mot de passe utilisé par la factory.
      */
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * État par défaut du modèle.
      *
      * @return array<string, mixed>
      */
@@ -29,12 +31,29 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'status' => UserStatus::ACTIVE,
+            'role' => UserRole::MEMBER,
             'remember_token' => Str::random(10),
         ];
     }
 
+    public function manager(): static
+    {
+        return $this->state(['role' => UserRole::MANAGER]);
+    }
+
+    public function invited(): static
+    {
+        return $this->state(['status' => UserStatus::INVITED, 'password' => null, 'email_verified_at' => null]);
+    }
+
+    public function disabled(): static
+    {
+        return $this->state(['status' => UserStatus::DISABLED]);
+    }
+
     /**
-     * Indicate that the model's email address should be unverified.
+     * Adresse courriel non vérifiée.
      */
     public function unverified(): static
     {

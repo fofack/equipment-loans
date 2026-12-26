@@ -2,48 +2,48 @@ import process from 'node:process'
 import { defineConfig, devices } from '@playwright/test'
 
 /**
- * Read environment variables from file.
+ * Lit les variables d'environnement depuis un fichier.
  * https://github.com/motdotla/dotenv
  */
 // require('dotenv').config();
 
 /**
- * See https://playwright.dev/docs/test-configuration.
+ * Voir https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
   testDir: './e2e',
-  /* Maximum time one test can run for. */
+  /* Durée maximale d'un test. */
   timeout: 30 * 1000,
   expect: {
     /**
-     * Maximum time expect() should wait for the condition to be met.
-     * For example in `await expect(locator).toHaveText();`
+     * Durée maximale d'attente de expect().
+     * Par exemple dans `await expect(locator).toHaveText();`
      */
     timeout: 5000,
   },
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
+  /* En CI, échoue si un test.only a été oublié dans le code. */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
+  /* Nouvelles tentatives en CI seulement */
   retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
+  /* Pas de tests en parallèle en CI. */
   workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
+  /* Format du rapport. Voir https://playwright.dev/docs/test-reporters */
   reporter: 'html',
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+  /* Réglages communs à tous les projets ci-dessous. Voir https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    /* Maximum time each action such as `click()` can take. Defaults to 0 (no limit). */
+    /* Durée maximale d'une action comme `click()`. 0 par défaut (aucune limite). */
     actionTimeout: 0,
-    /* Base URL to use in actions like `await page.goto('/')`. */
+    /* URL de base des actions comme `await page.goto('/')`. */
     baseURL: process.env.CI ? 'http://localhost:4173' : 'http://localhost:5173',
 
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+    /* Enregistre une trace quand un test échoué est relancé. Voir https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
 
-    /* Only on CI systems run the tests headless */
+    /* Sans interface graphique en CI seulement */
     headless: !!process.env.CI,
   },
 
-  /* Configure projects for major browsers */
+  /* Projets pour les principaux navigateurs */
   projects: [
     {
       name: 'chromium',
@@ -64,7 +64,7 @@ export default defineConfig({
       },
     },
 
-    /* Test against mobile viewports. */
+    /* Tests sur des écrans mobiles. */
     // {
     //   name: 'Mobile Chrome',
     //   use: {
@@ -78,7 +78,7 @@ export default defineConfig({
     //   },
     // },
 
-    /* Test against branded browsers. */
+    /* Tests sur les navigateurs du marché. */
     // {
     //   name: 'Microsoft Edge',
     //   use: {
@@ -93,15 +93,15 @@ export default defineConfig({
     // },
   ],
 
-  /* Folder for test artifacts such as screenshots, videos, traces, etc. */
+  /* Dossier des fichiers produits par les tests : captures, vidéos, traces, etc. */
   // outputDir: 'test-results/',
 
-  /* Run your local dev server before starting the tests */
+  /* Démarre le serveur local avant les tests */
   webServer: {
     /**
-     * Use the dev server by default for faster feedback loop.
-     * Use the preview server on CI for more realistic testing.
-     * Playwright will re-use the local server if there is already a dev-server running.
+     * Serveur de développement par défaut, pour un retour plus rapide.
+     * Serveur de prévisualisation en CI, pour des tests plus réalistes.
+     * Playwright réutilise le serveur local s'il est déjà démarré.
      */
     command: process.env.CI ? 'npm run preview' : 'npm run dev',
     port: process.env.CI ? 4173 : 5173,

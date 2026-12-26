@@ -22,6 +22,14 @@ services:
     networks:
       - equipment-loans-network
 
+  # Boîte de réception locale : intercepte tous les courriels envoyés
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+    networks:
+      - equipment-loans-network
+
   backend:
     build:
       context: ../../src/backend
@@ -32,10 +40,10 @@ services:
         uid: 1000
     command: sh -c "composer install --no-interaction && php artisan migrate --force && php artisan app:create-manager && exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload"
     volumes:
-      # Live code (includes backend/.env); vendor stays inside Docker
+      # Code monté en direct (avec backend/.env) ; vendor reste dans Docker
       - ../../src/backend:/var/www
       - backend_vendor:/var/www/vendor
-    # Takes precedence over backend/.env
+    # Prioritaire sur backend/.env
     environment:
       DB_CONNECTION: pgsql
       DB_HOST: postgres
@@ -43,12 +51,18 @@ services:
       DB_DATABASE: ${POSTGRES_DB:-equipment_loans_dev}
       DB_USERNAME: ${POSTGRES_USER:-el_dev}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-el_dev}
+      FRONTEND_URL: ${FRONTEND_PUBLIC_BASE_URL:-http://localhost:8081}
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
     ports:
       - "${BACKEND_PORT:-8001}:8000"
 
     depends_on:
       postgres:
         condition: service_healthy
+      mailpit:
+        condition: service_started
 
     networks:
       - equipment-loans-network
