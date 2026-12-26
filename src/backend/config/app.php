@@ -15,21 +15,22 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Adresse du frontend, utilisée dans les liens envoyés par courriel
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:8081'),
+
     /*
     |--------------------------------------------------------------------------
-    | Application Manager Account Configuration
+    | Compte manager initial
     |--------------------------------------------------------------------------
     |
-    | These values are used to configure the initial manager account for the
-    | application. You can set the manager's name, email, and password in the
-    | environment file (.env) using the following variables:
-    | - MANAGER_NAME: The name of the manager (default: 'Manager').
-    | - MANAGER_EMAIL: The email address of the manager (required).
-    | - MANAGER_PASSWORD: The password for the manager account (required).
+    | Ces valeurs définissent le premier compte manager de l'application. Elles
+    | se règlent dans le fichier .env avec les variables suivantes :
+    | - MANAGER_NAME : nom du manager (« Manager » par défaut).
+    | - MANAGER_EMAIL : adresse e-mail du manager (obligatoire).
+    | - MANAGER_PASSWORD : mot de passe du manager (obligatoire).
     |
-    | If the manager account does not exist, it will be created when you run
-    | the 'app:create-manager' Artisan command. If the account already exists,
-    | the command will not create a new account, ensuring idempotence.
+    | La commande Artisan « app:create-manager » crée ce compte s'il n'existe
+    | pas encore. S'il existe déjà, elle ne fait rien (idempotence).
     |
     */
     'manager_name' => env('MANAGER_NAME', 'Manager'),
@@ -99,11 +100,11 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'fr'),
 
-    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
+    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'fr'),
 
-    'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+    'faker_locale' => env('APP_FAKER_LOCALE', 'fr_CA'),
 
     /*
     |--------------------------------------------------------------------------

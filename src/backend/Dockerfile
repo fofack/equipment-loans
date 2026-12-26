@@ -1,10 +1,10 @@
 FROM php:8.5-fpm AS base
 
-# Overridable from the compose file (build.args)
+# Modifiables depuis le fichier compose (build.args)
 ARG user=laravel
 ARG uid=1000
 
-# Install system dependencies
+# Installe les dépendances système
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     curl \
@@ -16,25 +16,25 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
-# Install PHP extensions
+# Installe les extensions PHP
 RUN docker-php-ext-install pdo_pgsql mbstring exif pcntl bcmath gd
 
-# Get latest Composer
+# Récupère la dernière version de Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Create system user to run Composer and Artisan Commands
+# Crée l'utilisateur système qui exécute Composer et Artisan
 RUN useradd -G www-data,root -u $uid -d /home/$user $user
 RUN mkdir -p /home/$user/.composer && \
     chown -R $user:$user /home/$user /var/www
 
-# Set working directory
+# Définit le répertoire de travail
 WORKDIR /var/www
 
 USER $user
 
 COPY --chown=$user:$user composer.json composer.lock ./
 
-# ---------- Development ----------
+# ---------- Développement ----------
 FROM base AS dev
 
 RUN composer install --no-interaction --no-progress --no-scripts --no-autoloader
@@ -44,11 +44,11 @@ RUN composer dump-autoload --optimize
 
 EXPOSE 8000
 
-# --no-reload is required: without it, "artisan serve" does not pass the
-# container's environment variables (DB_HOST, ...) to the PHP server.
+# --no-reload est indispensable : sans lui, « artisan serve » ne transmet pas les
+# variables d'environnement du conteneur (DB_HOST, ...) au serveur PHP.
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000", "--no-reload"]
 
-# ---------- Production (PHP-FPM, served by the frontend's Nginx) ----------
+# ---------- Production (PHP-FPM, derrière le Nginx du frontend) ----------
 FROM base AS prod
 
 USER root

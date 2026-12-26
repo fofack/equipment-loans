@@ -8,18 +8,19 @@ use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 
 #[Signature('app:create-manager')]
 #[Description('Initialise le premier compte manager de manière idempotente')]
 class CreateFirstManagerUser extends Command
 {
     /**
-     * Execute the console command.
+     * Exécute la commande.
      */
     public function handle()
     {
         $name = config('app.manager_name', 'Manager');
-        $email = config('app.manager_email');
+        $email = Str::lower((string) config('app.manager_email'));
         $password = config('app.manager_password');
 
         if (! $email || ! $password) {

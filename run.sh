@@ -30,7 +30,7 @@ for arg in "$@"; do
       exit 0
       ;;
     *)
-      echo "Invalid option: $arg"
+      echo "Option invalide : $arg"
       usage
       exit 1
       ;;
@@ -58,7 +58,7 @@ COMPOSE_DIR="$SCRIPT_DIR/deployment/docker"
 COMPOSE_FILE="$COMPOSE_DIR/compose.$PROFILE.yml"
 
 if [ ! -f "$COMPOSE_FILE" ]; then
-  echo "Compose file not found: $COMPOSE_FILE"
+  echo "Fichier Compose introuvable : $COMPOSE_FILE"
   exit 1
 fi
 
@@ -106,8 +106,8 @@ case "$PROFILE" in
   prod)
     export POSTGRES_DB="${POSTGRES_DB:-equipment_loans_prod}"
     export POSTGRES_USER="${POSTGRES_USER:-el_prod}"
-    : "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required (see deployment/docker/.env.prod.example)}"
-    : "${APP_KEY:?APP_KEY is required (see deployment/docker/.env.prod.example)}"
+    : "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est obligatoire (voir deployment/docker/.env.prod.example)}"
+    : "${APP_KEY:?APP_KEY est obligatoire (voir deployment/docker/.env.prod.example)}"
     export POSTGRES_PASSWORD APP_KEY
     export POSTGRES_PORT="${POSTGRES_PORT:-5432}"
     export BACKEND_PORT="${BACKEND_PORT:-8001}"
@@ -197,7 +197,7 @@ echo "=========================================="
 
 cd "$COMPOSE_DIR"
 
-# Stop here if the Compose file is unreadable or invalid
+# S'arrête ici si le fichier Compose est illisible ou invalide
 dc config --quiet
 
 if [ "$BUILD_IMAGES" = true ]; then
@@ -209,7 +209,7 @@ fi
 echo ""
 echo "Starting infrastructure services..."
 # start_existing_services postgres mongodb vault mailhog keycloak
-start_existing_services postgres
+start_existing_services postgres mailpit
 
 
 if service_exists vault; then
@@ -238,6 +238,8 @@ if [ "$PROFILE" = "prod" ]; then
   echo "  API       : http://localhost:$FRONTEND_PORT/api"
 else
   echo "  Backend   : http://localhost:$BACKEND_PORT"
+  echo "  API docs  : http://localhost:$FRONTEND_PORT/api/documentation"
+  echo "  Courriels : http://localhost:${MAILPIT_PORT:-8025}"
 fi
 if [ "$PROFILE" = "debug" ]; then
   echo "  Debug   : localhost:$DEBUG_PORT"

@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-equipment_loans_prod}
       POSTGRES_USER: ${POSTGRES_USER:-el_prod}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est obligatoire}
     volumes:
       - postgres_prod_data:/var/lib/postgresql/data
     healthcheck:
@@ -28,11 +28,20 @@ services:
       APP_NAME: ${APP_NAME:-Equipment Loans}
       APP_ENV: production
       APP_DEBUG: "false"
-      APP_KEY: ${APP_KEY:?APP_KEY is required}
+      APP_KEY: ${APP_KEY:?APP_KEY est obligatoire}
       APP_URL: ${PUBLIC_BASE_URL:-https://equipment-loans.com}
       MANAGER_NAME: ${MANAGER_NAME:-Manager}
-      MANAGER_EMAIL: ${MANAGER_EMAIL:?MANAGER_EMAIL is required}
-      MANAGER_PASSWORD: ${MANAGER_PASSWORD:?MANAGER_PASSWORD is required}
+      MANAGER_EMAIL: ${MANAGER_EMAIL:?MANAGER_EMAIL est obligatoire}
+      MANAGER_PASSWORD: ${MANAGER_PASSWORD:?MANAGER_PASSWORD est obligatoire}
+      # Même adresse pour l'interface et l'API en production
+      FRONTEND_URL: ${PUBLIC_BASE_URL:-https://equipment-loans.com}
+      MAIL_MAILER: smtp
+      MAIL_HOST: ${MAIL_HOST:?MAIL_HOST est obligatoire}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:?MAIL_FROM_ADDRESS est obligatoire}
+      MAIL_FROM_NAME: ${APP_NAME:-Equipment Loans}
       LOG_CHANNEL: stderr
       LOG_LEVEL: ${LOG_LEVEL:-warning}
       DB_CONNECTION: pgsql
@@ -40,14 +49,14 @@ services:
       DB_PORT: 5432
       DB_DATABASE: ${POSTGRES_DB:-equipment_loans_prod}
       DB_USERNAME: ${POSTGRES_USER:-el_prod}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est obligatoire}
     volumes:
       - backend_storage:/var/www/storage/app
     depends_on:
       postgres:
         condition: service_healthy
 
-  # Serves the SPA and forwards /api to PHP-FPM. TLS is expected in front of it.
+  # Sert l'interface et transmet /api à PHP-FPM. Le HTTPS est géré en amont.
   frontend:
     build:
       context: ../../src/frontend

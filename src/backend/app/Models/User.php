@@ -7,14 +7,17 @@ namespace App\Models;
 use App\Models\Enums\UserRole;
 use App\Models\Enums\UserStatus;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     protected $fillable = [
         'name',
@@ -30,7 +33,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Attributs à convertir automatiquement.
      *
      * @return array<string, string>
      */
@@ -44,6 +47,14 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Adresse en minuscules : « Awa@… » et « awa@… » désignent le même compte.
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::set(fn (string $value) => Str::lower($value));
+    }
+
     public function loans()
     {
         return $this->hasMany(Loan::class);
@@ -52,6 +63,16 @@ class User extends Authenticatable
     public function userActivation()
     {
         return $this->hasOne(UserActivation::class);
+    }
+
+    public function hasUnreturnedLoans(): bool
+    {
+        return $this->loans()->whereNull('returned_at')->exists();
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === UserStatus::ACTIVE;
     }
 
     public function isManager(): bool

@@ -2,64 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\UserActivation;
-use Illuminate\Http\Request;
+use App\Http\Requests\Members\ActivateAccountRequest;
+use App\Services\MembershipService;
+use Dedoc\Scramble\Attributes\Group;
+use Dedoc\Scramble\Attributes\Response as ApiResponse;
+use Illuminate\Http\Response;
 
+#[Group('Authentification')]
 class UserActivationController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Activer son compte
+     *
+     * Le membre invité choisit son mot de passe ; il peut ensuite se connecter.
      */
-    public function index()
+    #[ApiResponse(410, "Lien d'activation invalide, expiré ou déjà utilisé")]
+    public function __invoke(ActivateAccountRequest $request, MembershipService $membership): Response
     {
-        //
-    }
+        $membership->activate($request->validated('token'), $request->validated('password'));
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(UserActivation $userActivation)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(UserActivation $userActivation)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, UserActivation $userActivation)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(UserActivation $userActivation)
-    {
-        //
+        return response()->noContent();
     }
 }

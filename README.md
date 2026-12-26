@@ -17,6 +17,7 @@ Application web de gestion de prêts d'équipement : une API Laravel, une interf
 - [Choix techniques](#choix-techniques)
 - [Démarrage rapide](#démarrage-rapide)
 - [Développement](#développement)
+- [API](#api)
 - [Tests et qualité](#tests-et-qualité)
 - [Production](#production)
 - [Feuille de route](#feuille-de-route)
@@ -37,7 +38,7 @@ Nginx sert l'interface et transmet les requêtes `/api` au backend. Le navigateu
 | Serveur PHP | `artisan serve` | PHP-FPM |
 | Code backend | Monté depuis la machine hôte | Copié dans l'image |
 | Dépendances PHP | Toutes | Sans les paquets de développement |
-| Ports exposés | Frontend, backend, PostgreSQL | Frontend uniquement |
+| Ports exposés | Frontend, backend, PostgreSQL, Mailpit | Frontend uniquement |
 | Secrets | Valeurs locales par défaut | Obligatoires : le démarrage échoue s'ils manquent |
 
 ```text
@@ -78,12 +79,14 @@ docker restart equipment-loans-backend-1
 |---|---|
 | Interface | http://localhost:8081 |
 | API (vérification d'état) | http://localhost:8081/api/health |
+| Documentation de l'API (OpenAPI) | http://localhost:8081/api/documentation |
+| Courriels envoyés (Mailpit) | http://localhost:8025 |
 | Backend en direct | http://localhost:8001 |
 | PostgreSQL | `localhost:5432` |
 
 Un compte manager est créé au premier démarrage à partir des variables `MANAGER_*` de `src/backend/.env`.
 
-Les ports se changent avec les variables `FRONTEND_PORT`, `BACKEND_PORT` et `POSTGRES_PORT`.
+Les ports se changent avec les variables `FRONTEND_PORT`, `BACKEND_PORT`, `POSTGRES_PORT` et `MAILPIT_PORT`.
 
 ## Développement
 
@@ -107,6 +110,34 @@ npm run dev
 docker compose -p equipment-loans -f deployment/docker/compose.dev.yml down
 ```
 
+## API
+
+L'API est documentée au format OpenAPI avec Scramble, qui la déduit du code. Le document brut est servi sur `/api/docs.json`. L'authentification utilise des jetons Laravel Sanctum, à envoyer dans l'en-tête `Authorization: Bearer <jeton>`.
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| `POST` | `/api/auth/login` | Se connecter et obtenir un jeton |
+| `GET` | `/api/auth/me` | Afficher l'utilisateur connecté |
+| `PUT` | `/api/auth/password` | Changer son mot de passe |
+| `POST` | `/api/auth/logout` | Révoquer le jeton utilisé |
+| `POST` | `/api/auth/activate` | Activer un compte invité en choisissant son mot de passe |
+| `GET` | `/api/members` | Lister les membres |
+| `POST` | `/api/members` | Inviter un membre |
+| `POST` | `/api/members/{id}/invitation` | Renvoyer le lien d'activation |
+| `POST` | `/api/members/{id}/deactivate` | Désactiver un membre |
+
+Il n'y a pas d'inscription libre. Le responsable invite un membre, qui reçoit par courriel un lien valable 7 jours et utilisable une seule fois. Un compte ne peut être désactivé que si tout le matériel a été rendu ; l'historique des prêts est conservé. Les routes `/api/members` sont réservées au responsable.
+
+En cas d'erreur, l'API ne renvoie que le code HTTP, sans message. Une erreur 422 précise en plus les champs refusés, par exemple `{"errors": {"email": ["validation.required"]}}`.
+
+La documentation n'est accessible qu'en environnement local.
+
+Pour l'exporter dans un fichier `api.json` :
+
+```bash
+docker exec equipment-loans-backend-1 php artisan scramble:export
+```
+
 ## Tests et qualité
 
 | Vérification | Commande | Répertoire |
@@ -121,7 +152,8 @@ docker compose -p equipment-loans -f deployment/docker/compose.dev.yml down
 
 ```bash
 cp deployment/docker/.env.prod.example deployment/docker/.env.prod
-# Renseigner APP_KEY, POSTGRES_PASSWORD, MANAGER_EMAIL et MANAGER_PASSWORD dans .env.prod
+# Renseigner APP_KEY, POSTGRES_PASSWORD, MANAGER_EMAIL, MANAGER_PASSWORD,
+# MAIL_HOST et MAIL_FROM_ADDRESS dans .env.prod
 ./run.sh prod --build
 ```
 
@@ -131,7 +163,9 @@ Seul le frontend est exposé, sur le port 8081 par défaut. Le HTTPS doit être 
 
 - [x] Environnements Docker de développement et de production
 - [x] Communication entre l'interface, l'API et la base de données
-- [ ] Authentification et gestion des rôles
+- [x] Connexion, déconnexion et changement de mot de passe
+- [x] Invitation, activation et désactivation des membres (API)
+- [ ] Écrans de connexion, d'activation et de gestion des membres
 - [ ] Catalogue des équipements et suivi des disponibilités
 - [ ] Demandes de prêt, validation et retours
 - [ ] Suivi des retards et notifications
